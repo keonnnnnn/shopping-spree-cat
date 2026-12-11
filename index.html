@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="en" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1B1024">
+<title>Shopping Spree Cat — After-Work Treat Catch</title>
+
+<meta name="description" content="Three minutes after work, one small treat for you. Slide your cart left and right to catch the falling finds in a three-lane shopping arcade — half-price tags, flash-sale fever, and a receipt for today's little splurge.">
+<meta name="author" content="DaruLab">
+<link rel="canonical" href="https://keonnnnnn.github.io/shopping-spree-cat/">
+
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<!-- Open Graph (social / messenger preview) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DaruLab Arcade">
+<meta property="og:title" content="Shopping Spree Cat — After-Work Treat Catch">
+<meta property="og:description" content="Three minutes after work, one small treat for you. Slide your cart to catch the falling finds — half-price tags, flash-sale fever, and a receipt for today's little splurge 🛍️">
+<meta property="og:url" content="https://keonnnnnn.github.io/shopping-spree-cat/">
+<meta property="og:image" content="https://keonnnnnn.github.io/shopping-spree-cat/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shopping Spree Cat — a three-lane catch-your-treats mini arcade">
+<meta property="og:locale" content="en_US">
+
+<!-- Twitter / X card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shopping Spree Cat — After-Work Treat Catch">
+<meta name="twitter:description" content="Three minutes after work, one small treat for you. Half-price tags, flash-sale fever, and a receipt for today's little splurge 🛍️">
+<meta name="twitter:image" content="https://keonnnnnn.github.io/shopping-spree-cat/og-image.jpg">
+
+<style>
+  :root {
+    --night: #1B1024;
+    --night-2: #2A1733;
+    --plum: #3A1F45;
+    --gold: #FFC978;
+    --gold-d: #E09A3E;
+    --coral: #FF7C90;
+    --coral-d: #C4374F;
+    --mint: #7FE3C4;
+    --mint-d: #2E9C7C;
+    --cream: #FFF6E9;
+    --cream-2: #F3E3D0;
+    --line: #D9C2B4;
+    --ink: #38202B;
+    --ink-2: #6E5460;
+    --paper: #FFFAF1;
+    --paper-2: #F6E7D6;
+    --f-display: 'Archivo Black', 'Arial Black', 'Helvetica Neue', 'Segoe UI', Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif;
+    --f-body: 'Helvetica Neue', 'Segoe UI', Roboto, 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans', Arial, sans-serif;
+    --f-mono: 'JetBrains Mono', 'SF Mono', 'Roboto Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    background: #120A16;
+    font-family: var(--f-body);
+    color: var(--cream);
+    -webkit-user-select: none; user-select: none;
+    touch-action: manipulation;
+  }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  img { -webkit-user-drag: none; }
+  .hidden { display: none !important; }
+
+  #stage {
+    position: fixed; inset: 0;
+    max-width: 560px; margin: 0 auto;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    background: #2A1733;
+    isolation: isolate;
+  }
+
+  /* ---------------- background scene ---------------- */
+  #bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: #4A2C3E url("bg.jpg") center 62% / cover no-repeat;
+  }
+  #bg::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(120% 52% at 50% 4%, rgba(255, 214, 160, .22) 0%, rgba(255, 214, 160, 0) 62%),
+      linear-gradient(180deg, rgba(24, 10, 24, .42) 0%, rgba(24, 10, 24, 0) 24%, rgba(24, 10, 24, 0) 62%, rgba(24, 10, 24, .48) 100%);
+  }
+  #glow {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
+    background:
+      radial-gradient(75% 52% at 50% 100%, rgba(255, 120, 150, .62) 0%, rgba(255, 120, 150, 0) 72%),
+      radial-gradient(90% 60% at 50% 0%, rgba(255, 200, 110, .42) 0%, rgba(255, 200, 110, 0) 72%),
+      linear-gradient(180deg, rgba(255, 130, 150, .18) 0%, rgba(255, 90, 120, .10) 50%, rgba(255, 80, 110, .26) 100%);
+    transition: opacity .35s ease;
+  }
+  #stage.fever #glow {
+    opacity: 1; animation: feverPulse 1.5s ease-in-out infinite;
+    box-shadow: inset 0 0 110px 34px rgba(255, 96, 130, .55);
+  }
+  #bg { transition: filter .5s ease; }
+  #stage.fever #bg { filter: saturate(1.4) brightness(1.08) hue-rotate(-7deg); }
+  @keyframes feverPulse { 0%, 100% { opacity: .75 } 50% { opacity: 1 } }
+
+  /* ---------------- HUD ---------------- */
+  #hud {
+    position: relative; z-index: 8;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 5px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  #topRow { display: flex; align-items: center; gap: 8px; }
+  #sign {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-width: 0;
+  }
+  #sign .bulb {
+    width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto;
+    background: #FFB4C2;
+    box-shadow: 0 0 10px 2px rgba(255, 130, 155, .85);
+    animation: bulbBlink 3.4s ease-in-out infinite;
+  }
+  @keyframes bulbBlink { 0%, 92%, 100% { opacity: 1 } 94% { opacity: .35 } 96% { opacity: 1 } }
+  #signTxt {
+    font-family: var(--f-display);
+    font-size: 15px; letter-spacing: .06em;
+    color: #FFF0D6;
+    text-shadow: 0 0 8px rgba(255, 170, 140, .95), 0 0 18px rgba(255, 110, 140, .6), 0 2px 0 rgba(60, 18, 36, .8);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #closing {
+    margin-left: auto;
+    display: inline-flex; align-items: baseline; gap: 5px;
+    padding: 4px 10px 5px;
+    background: rgba(22, 10, 24, .58);
+    border: 1.5px solid rgba(255, 214, 170, .34);
+    border-radius: 999px;
+    backdrop-filter: blur(2px);
+  }
+  #closing .k { font-size: 9.5px; font-weight: 700; letter-spacing: .04em; color: #FFD9AE; opacity: .85; }
+  #closing b {
+    font-family: var(--f-mono); font-size: 13px; letter-spacing: .02em;
+    color: #FFEAB8;
+  }
+  #closing.warn { border-color: rgba(255, 150, 150, .8); background: rgba(90, 16, 34, .68); }
+  #closing.warn b { color: #FFC0BE; }
+  #tools { display: flex; gap: 6px; flex: 0 0 auto; }
+  #tools button {
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    background: rgba(255, 246, 233, .93);
+    border: 2px solid #2B1622;
+    border-radius: 10px;
+    box-shadow: 0 2px 0 rgba(30, 12, 22, .55);
+    font-size: 14px; color: var(--ink);
+  }
+  #tools button:active { transform: translateY(2px); box-shadow: none; }
+
+  #statRow { display: flex; align-items: stretch; gap: 7px; }
+  #scorePlate {
+    flex: 1 1 auto; min-width: 0;
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 11px 6px;
+    background: linear-gradient(180deg, #2B1830 0%, #180C1E 100%);
+    border: 2px solid #0E0712;
+    border-radius: 12px;
+    box-shadow: inset 0 2px 7px rgba(0, 0, 0, .7), 0 2px 0 rgba(0, 0, 0, .35);
+  }
+  #scorePlate .k {
+    font-size: 9.5px; font-weight: 800; letter-spacing: .1em;
+    color: #C79BB2; white-space: nowrap;
+  }
+  #scorePlate .v {
+    font-family: var(--f-mono);
+    font-size: 21px; font-weight: 700; line-height: 1; letter-spacing: -.03em;
+    color: var(--mint);
+    text-shadow: 0 0 12px rgba(127, 227, 196, .55);
+  }
+  #multChip {
+    margin-left: auto;
+    font-family: var(--f-mono); font-size: 11px; font-weight: 700;
+    padding: 2px 6px 3px; border-radius: 6px;
+    background: #FFD166; color: #6C2A12;
+    box-shadow: 0 0 12px rgba(255, 200, 90, .75);
+    animation: multPop .35s ease;
+  }
+  #multChip[hidden] { display: none; }
+  @keyframes multPop { from { transform: scale(.6); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+
+  #hearts { display: flex; align-items: center; gap: 1px; padding: 0 1px; }
+  #hearts span {
+    font-size: 18px; line-height: 1; color: #FF6E86;
+    text-shadow: 0 0 10px rgba(255, 90, 120, .6), 0 2px 0 rgba(70, 10, 26, .5);
+    transition: transform .18s ease, opacity .3s ease, filter .3s;
+  }
+  #hearts span.lost { opacity: .26; filter: grayscale(1); transform: scale(.76); }
+  #hearts span.hit { animation: heartHit .5s ease; }
+  @keyframes heartHit {
+    0% { transform: scale(1.55) }
+    38% { transform: scale(.7) rotate(-16deg) }
+    100% { transform: scale(1) }
+  }
+
+  #comboChip {
+    display: flex; align-items: baseline; gap: 2px;
+    padding: 4px 9px 3px;
+    background: rgba(255, 246, 233, .93);
+    border: 2px solid #2B1622;
+    border-radius: 11px;
+    box-shadow: 0 2px 0 rgba(30, 12, 22, .55);
+    color: var(--ink);
+    transition: transform .16s ease, background .2s;
+  }
+  #comboChip .x { font-family: var(--f-mono); font-weight: 700; font-size: 11px; color: var(--coral-d); }
+  #comboChip b { font-family: var(--f-mono); font-size: 16px; line-height: 1; }
+  #comboChip .k { font-size: 8.5px; font-weight: 800; letter-spacing: .04em; color: var(--ink-2); margin-left: 1px; }
+  #comboChip.on { background: #FFE3A6; transform: scale(1.05) rotate(-2deg); }
+  #comboChip.on b { color: #B02A44; }
+
+  #feverBar {
+    position: relative; height: 7px; border-radius: 999px; overflow: hidden;
+    background: rgba(18, 8, 22, .72);
+    border: 1.5px solid rgba(255, 214, 170, .22);
+  }
+  #feverBar i {
+    position: absolute; inset: 0 auto 0 0; width: 0%;
+    background: linear-gradient(90deg, #FFC978, #FF7C90 60%, #FF5C7E);
+    border-radius: 999px;
+    box-shadow: 0 0 10px rgba(255, 130, 150, .8);
+    transition: width .18s ease;
+  }
+  #feverLbl {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    font-family: var(--f-mono); font-size: 6px; letter-spacing: .22em;
+    color: rgba(255, 214, 170, .5); text-indent: .22em;
+    pointer-events: none;
+  }
+
+  /* ---------------- scene ---------------- */
+  #scene {
+    position: relative; z-index: 3;
+    flex: 1 1 auto; min-height: 0;
+    overflow: hidden;
+    touch-action: none;
+  }
+  #board { position: absolute; inset: 0; display: block; }
+
+  #rig {
+    position: absolute; left: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 2px);
+    width: 33.3333%; height: 162px;
+    z-index: 4; pointer-events: none;
+    transform: translateX(100%);
+    transition: transform .12s cubic-bezier(.2, .9, .3, 1.35);
+  }
+  #catWrap {
+    position: absolute; left: 50%; bottom: 10px;
+    height: 152px; width: auto;
+    transform: translateX(-50%);
+    transform-origin: 50% 100%;
+  }
+  #catImg {
+    height: 100%; width: auto; display: block;
+    filter: drop-shadow(0 10px 12px rgba(24, 8, 20, .5));
+    transition: transform .16s ease;
+  }
+  #catImg.tiltR { animation: tiltR .24s ease; }
+  #catImg.tiltL { animation: tiltL .24s ease; }
+  @keyframes tiltR { 0% { transform: rotate(0) } 50% { transform: rotate(7deg) translateX(3px) } 100% { transform: rotate(0) } }
+  @keyframes tiltL { 0% { transform: rotate(0) } 50% { transform: rotate(-7deg) translateX(-3px) } 100% { transform: rotate(0) } }
+  #catWrap.bounce { animation: catBounce .42s ease; }
+  @keyframes catBounce {
+    0% { transform: translateX(-50%) translateY(0) }
+    35% { transform: translateX(-50%) translateY(-8px) scale(1.03) }
+    100% { transform: translateX(-50%) translateY(0) }
+  }
+  #catWrap.sad { animation: catSad .5s ease; }
+  @keyframes catSad {
+    0% { transform: translateX(-50%) rotate(0) }
+    30% { transform: translateX(-50%) rotate(-6deg) translateY(3px) }
+    100% { transform: translateX(-50%) rotate(0) }
+  }
+  #cartWrap {
+    position: absolute; left: 50%; bottom: 0;
+    width: 100%; max-width: 134px;
+    transform: translateX(-50%);
+  }
+  #cartWrap svg { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 7px 7px rgba(20, 6, 18, .45)); }
+  #cartWrap.bump { animation: cartBump .26s ease; }
+  @keyframes cartBump {
+    0% { transform: translateX(-50%) scale(1) }
+    40% { transform: translateX(-50%) scale(1.07) translateY(-3px) }
+    100% { transform: translateX(-50%) scale(1) }
+  }
+  #stage.fever #cartWrap svg { filter: drop-shadow(0 0 14px rgba(255, 150, 160, .9)) drop-shadow(0 7px 7px rgba(20, 6, 18, .45)); }
+
+  /* floating hint */
+  #hint {
+    position: absolute; left: 50%; bottom: 176px; z-index: 5;
+    transform: translateX(-50%);
+    padding: 7px 14px 8px;
+    background: rgba(24, 10, 24, .72);
+    border: 1.5px solid rgba(255, 214, 170, .34);
+    border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; color: #FFE7C4;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity var(--fade, 0.6s) ease;
+  }
+  #hint.gone { opacity: 0; }
+
+  /* floor banner — big cheering sign */
+  #floorBanner {
+    position: absolute; left: 50%; top: 6px; z-index: 6;
+    display: flex; align-items: center; gap: 10px;
+    width: max-content;
+    max-width: calc(100% - 18px);
+    padding: 8px 16px 9px 9px;
+    background: linear-gradient(180deg, #FFFCF4 0%, #FFEFD4 58%, #FFD9A2 100%);
+    border: 3px solid #2B0F1C;
+    border-radius: 16px;
+    box-shadow: 0 5px 0 rgba(30, 12, 22, .5), 0 16px 26px rgba(0, 0, 0, .42), inset 0 2px 0 rgba(255, 255, 255, .7);
+    color: var(--ink);
+    opacity: 0; transform: translate(-50%, -14px) scale(.94);
+    pointer-events: none;
+  }
+  #floorBanner.show { animation: bannerIn 2.8s cubic-bezier(.2, .9, .3, 1.2) forwards; }
+  @keyframes bannerIn {
+    0% { opacity: 0; transform: translate(-50%, -18px) scale(.86) rotate(-2deg) }
+    11% { opacity: 1; transform: translate(-50%, 0) scale(1.04) rotate(.8deg) }
+    17% { transform: translate(-50%, 0) scale(1) rotate(-.4deg) }
+    23% { transform: translate(-50%, 0) scale(1) rotate(0) }
+    84% { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(0) }
+    100% { opacity: 0; transform: translate(-50%, -8px) scale(.98) }
+  }
+  #floorBanner b {
+    flex: 0 0 auto;
+    font-family: var(--f-display); font-size: 25px; line-height: 1; letter-spacing: .01em;
+    padding: 6px 10px 8px; border-radius: 11px;
+    background: linear-gradient(180deg, #FF9C7E 0%, #F2516C 100%); color: #FFF6E9;
+    text-shadow: 0 2px 0 rgba(120, 20, 40, .55);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 2px 0 rgba(70, 10, 26, .35);
+  }
+  #floorBanner .fbTxt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  #floorBanner .fbUp {
+    font-family: var(--f-mono); font-size: 8px; font-weight: 700;
+    letter-spacing: .2em; color: var(--coral-d); text-indent: .2em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #floorBanner .fbName {
+    font-family: var(--f-display); font-size: 17px; line-height: 1.2; letter-spacing: .01em;
+    color: #3A1626; word-break: keep-all;
+  }
+
+  /* cheer toast — big cheerful sign */
+  #toastWrap {
+    position: absolute; left: 0; right: 0; top: 78px; z-index: 7;
+    display: flex; justify-content: center;
+    padding: 0 11px; pointer-events: none;
+  }
+  #toastCard {
+    position: relative;
+    max-width: 100%;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    padding: 8px 18px 11px;
+    border: 3px solid #2B0F1C;
+    border-radius: 18px;
+    box-shadow: 0 5px 0 rgba(30, 12, 22, .5), 0 16px 30px rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .5);
+    opacity: 0; transform: translateY(-10px) scale(.9);
+  }
+  #toastCard::after {
+    content: ""; position: absolute; inset: 0; border-radius: 15px; pointer-events: none;
+    background: radial-gradient(120% 78% at 50% 0%, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, 0) 62%);
+  }
+  #toastKick {
+    position: relative; z-index: 1;
+    font-family: var(--f-mono); font-size: 8.5px; font-weight: 700;
+    letter-spacing: .24em; text-indent: .24em; text-transform: uppercase;
+  }
+  #toast {
+    position: relative; z-index: 1;
+    font-family: var(--f-display);
+    font-size: 21px; line-height: 1.22; letter-spacing: .01em;
+    text-align: center; word-break: keep-all;
+    text-wrap: balance;
+  }
+  #toastCard.tone-cheer { background: linear-gradient(180deg, #FFDCA6 0%, #FF9A8C 44%, #F0576F 100%); }
+  #toastCard.tone-cheer #toastKick { color: #FFF3D6; text-shadow: 0 1px 0 rgba(120, 20, 40, .6); }
+  #toastCard.tone-cheer #toast {
+    color: #FFF9EC;
+    text-shadow: 0 2px 0 rgba(120, 20, 40, .55), 0 0 18px rgba(255, 236, 190, .6);
+  }
+  #toastCard.tone-tag { background: linear-gradient(180deg, #FFF0B8 0%, #FFC95C 46%, #E8A02A 100%); }
+  #toastCard.tone-tag #toastKick { color: #8A3E08; }
+  #toastCard.tone-tag #toast { color: #4A2208; text-shadow: 0 1px 0 rgba(255, 255, 255, .55); }
+  #toastCard.tone-soft { background: rgba(255, 250, 241, .97); }
+  #toastCard.tone-soft #toastKick { color: var(--coral-d); }
+  #toastCard.tone-soft #toast { color: #43202E; font-size: 18px; }
+  #toastCard.show { animation: cheerPop 2.6s cubic-bezier(.2, .9, .3, 1.2) forwards; }
+  @keyframes cheerPop {
+    0% { opacity: 0; transform: translateY(-16px) scale(.72) rotate(-3deg) }
+    9% { opacity: 1; transform: translateY(0) scale(1.09) rotate(1.4deg) }
+    15% { transform: translateY(0) scale(1) rotate(-.7deg) }
+    22% { transform: translateY(0) scale(1.03) rotate(.4deg) }
+    28% { transform: translateY(0) scale(1) rotate(0) }
+    78% { opacity: 1; transform: translateY(0) scale(1) }
+    100% { opacity: 0; transform: translateY(-10px) scale(.96) }
+  }
+
+  /* ---------------- overlays ---------------- */
+  .overlay {
+    position: absolute; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
+    background: radial-gradient(120% 80% at 50% 30%, rgba(40, 17, 40, .93) 0%, rgba(10, 4, 12, .975) 100%);
+    backdrop-filter: blur(5px) saturate(1.1);
+    animation: fadeIn .28s ease both;
+  }
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  .overlay.fadeout { animation: fadeOut .22s ease both; }
+  @keyframes fadeOut { from { opacity: 1 } to { opacity: 0 } }
+
+  /* ---------- start ---------- */
+  .shopCard {
+    position: relative;
+    width: 100%; max-width: 352px;
+    padding: 22px 20px 16px;
+    background: linear-gradient(180deg, #FFFCF5 0%, #FBEEDE 100%);
+    border-radius: 20px;
+    box-shadow: 0 10px 0 rgba(50, 18, 40, .55), 0 26px 50px rgba(0, 0, 0, .55);
+    color: var(--ink);
+    text-align: center;
+    animation: cardIn .4s cubic-bezier(.2, .9, .3, 1.2) both;
+  }
+  @keyframes cardIn { from { transform: translateY(16px) scale(.97); opacity: 0 } to { transform: none; opacity: 1 } }
+  .shopCard::before, .shopCard::after {
+    content: ""; position: absolute; top: -8px; width: 2px; height: 8px;
+    background: #B9A08E;
+  }
+  .shopCard::before { left: 30px; }
+  .shopCard::after { right: 30px; }
+  .kicker {
+    font-family: var(--f-mono); font-size: 8.5px; letter-spacing: .32em;
+    color: var(--coral-d); text-indent: .32em;
+  }
+  .cardTitle {
+    font-family: var(--f-display);
+    font-size: 30px; line-height: 1.04;
+    font-weight: 800;
+    margin: 6px 0 2px;
+    color: #43202E;
+    letter-spacing: -.005em;
+    text-shadow: 0 2px 0 #FFD9C0, 0 0 18px rgba(255, 150, 160, .45);
+  }
+  .cardSub { font-size: 12px; font-weight: 700; color: #7A5462; }
+  .heroRow { position: relative; height: 118px; margin: 4px 0 0; }
+  #heroCat {
+    height: 128px; width: auto; display: block; margin: 0 auto;
+    filter: drop-shadow(0 8px 10px rgba(60, 20, 40, .28));
+    animation: heroBob 3s ease-in-out infinite alternate;
+  }
+  @keyframes heroBob { from { transform: translateY(0) } to { transform: translateY(-5px) } }
+  .bestRow {
+    display: flex; justify-content: center; gap: 10px;
+    margin: 0 0 12px;
+  }
+  .bestRow div {
+    flex: 1 1 0; min-width: 0;
+    display: flex; flex-direction: column; gap: 1px;
+    padding: 6px 8px 7px;
+    background: #FFF4E4;
+    border: 1.5px dashed #D9BFA8;
+    border-radius: 10px;
+  }
+  .bestRow span { font-size: 8.5px; font-weight: 800; letter-spacing: .06em; color: #9A7280; }
+  .bestRow b { font-family: var(--f-mono); font-size: 14px; color: #43202E; }
+  #startBtn {
+    display: block; width: 100%;
+    padding: 15px 10px 16px;
+    background: linear-gradient(180deg, #FF97A6 0%, #F5556F 46%, #C42342 100%);
+    color: #FFF7F0;
+    border: 3px solid #2B0F1C;
+    border-radius: 16px;
+    font-family: var(--f-display);
+    font-size: 21px; letter-spacing: .02em;
+    text-shadow: 0 2px 0 rgba(110, 16, 36, .6);
+    box-shadow: 0 6px 0 #7A1030, 0 12px 20px rgba(40, 8, 20, .45), inset 0 2px 0 rgba(255, 220, 220, .55);
+    animation: startBreath 3s ease-in-out infinite;
+  }
+  @keyframes startBreath {
+    0%, 100% { box-shadow: 0 6px 0 #7A1030, 0 12px 20px rgba(40, 8, 20, .45), 0 0 0 0 rgba(255, 140, 160, 0), inset 0 2px 0 rgba(255, 220, 220, .55) }
+    50% { box-shadow: 0 6px 0 #7A1030, 0 12px 22px rgba(40, 8, 20, .5), 0 0 24px 4px rgba(255, 140, 160, .5), inset 0 2px 0 rgba(255, 220, 220, .55) }
+  }
+  #startBtn:active { transform: translateY(5px); box-shadow: 0 1px 0 #7A1030, inset 0 2px 0 rgba(255, 220, 220, .55); animation: none; }
+  #introBtn2 {
+    display: block; width: 100%;
+    margin-top: 8px; padding: 8px 10px 9px;
+    font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .16em;
+    color: #8A5E6C; text-indent: .16em;
+  }
+  #introBtn2:active { opacity: .6; }
+  .howto { margin-top: 12px; text-align: left; }
+  .howto ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .howto li {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 11px; font-weight: 600; line-height: 1.35; color: #6B4854;
+  }
+  .howto .e { font-size: 14px; line-height: 1; width: 18px; text-align: center; }
+  .howto b { color: #B02540; }
+
+  /* ---------- intro ---------- */
+  #intro { flex-direction: column; gap: 14px; padding-top: calc(env(safe-area-inset-top, 0px) + 30px); }
+  #skipBtn {
+    position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 14px;
+    padding: 7px 12px 8px;
+    background: rgba(24, 10, 24, .6);
+    border: 1.5px solid rgba(255, 214, 170, .45);
+    border-radius: 999px;
+    font-family: var(--f-mono); font-size: 10px; letter-spacing: .14em;
+    color: #FFE3BC; text-indent: .14em;
+  }
+  #panelWrap { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 336px; }
+  #panelShot {
+    position: relative;
+    width: 100%;
+    padding: 9px 9px 0;
+    background: #FFFCF4;
+    border-radius: 6px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .55);
+    transform: rotate(-1.4deg);
+  }
+  #panelShot img {
+    display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover;
+    border-radius: 3px;
+  }
+  #panelStamp {
+    position: absolute; top: 16px; left: 16px;
+    padding: 3px 8px 4px;
+    background: rgba(24, 10, 24, .62);
+    border-radius: 5px;
+    font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em;
+    color: #FFE3BC;
+  }
+  #panelCap {
+    padding: 0 6px 14px;
+    font-family: var(--f-display);
+    font-size: 15px; line-height: 1.45; text-align: center;
+    color: #43202E;
+    min-height: 44px;
+  }
+  #panelDots { display: flex; gap: 6px; justify-content: center; }
+  #panelDots i {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255, 226, 190, .32);
+    transition: background .2s, transform .2s;
+  }
+  #panelDots i.on { background: #FFC978; transform: scale(1.25); box-shadow: 0 0 8px rgba(255, 200, 120, .8); }
+
+  /* ---------- fever card ---------- */
+  #feverCard .feverInner {
+    position: relative;
+    width: 100%; max-width: 332px;
+    padding: 18px 18px 15px;
+    background:
+      radial-gradient(110% 60% at 50% 0%, rgba(255, 248, 214, .95) 0%, rgba(255, 236, 168, 0) 66%),
+      linear-gradient(180deg, #FFDFA0 0%, #FF9E8E 54%, #EE5A78 100%);
+    border: 3px solid #2B0F1C;
+    border-radius: 20px;
+    box-shadow: 0 10px 0 rgba(60, 12, 34, .55), 0 24px 46px rgba(0, 0, 0, .5), inset 0 3px 0 rgba(255, 255, 255, .5);
+    text-align: center;
+    color: #3D1224;
+    overflow: hidden;
+    animation: feverIn .42s cubic-bezier(.2, .9, .3, 1.3) both;
+  }
+  #feverCard .feverInner::before {
+    content: ""; position: absolute; left: 50%; top: -46px; width: 300px; height: 300px;
+    transform: translateX(-50%); pointer-events: none;
+    background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .3) 0deg 5deg, rgba(255, 255, 255, 0) 5deg 15deg);
+    -webkit-mask-image: radial-gradient(closest-side, #000 24%, transparent 74%);
+    mask-image: radial-gradient(closest-side, #000 24%, transparent 74%);
+    animation: feverRays 9s linear infinite;
+  }
+  @keyframes feverRays { to { transform: translateX(-50%) rotate(360deg) } }
+  @keyframes feverIn { from { transform: scale(.84) rotate(-3deg); opacity: 0 } to { transform: none; opacity: 1 } }
+  .feverKicker {
+    position: relative;
+    font-family: var(--f-mono); font-size: 10px; font-weight: 700; letter-spacing: .3em;
+    color: #8A2038; text-indent: .3em;
+  }
+  #feverCard h2 {
+    position: relative;
+    margin: 4px 0 0;
+    font-family: var(--f-display);
+    font-size: 42px; line-height: 1.02; letter-spacing: .005em;
+    font-weight: 800;
+    color: #4A0E22;
+    text-shadow: 0 3px 0 rgba(255, 226, 186, .9), 0 0 26px rgba(255, 240, 200, .8);
+  }
+  #feverCard img { position: relative; height: 104px; width: auto; display: block; margin: 2px auto 0; filter: drop-shadow(0 8px 10px rgba(70, 10, 30, .4)); }
+  #feverCard .feverCheer {
+    position: relative;
+    margin: 6px auto 0; max-width: 290px;
+    font-family: var(--f-display);
+    font-size: 21px; line-height: 1.22; letter-spacing: .01em; color: #4A0E22;
+    text-shadow: 0 2px 0 rgba(255, 236, 200, .6);
+    word-break: keep-all;
+  }
+  #feverCard p {
+    position: relative;
+    margin: 5px 0 0;
+    font-size: 13px; font-weight: 800; line-height: 1.4; color: #641830;
+  }
+  #feverCard .tapTip { position: relative; margin-top: 10px; font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .12em; color: rgba(70, 12, 30, .72); }
+  #feverCard .tapTip b { color: #4A0E22; }
+
+  /* ---------- result ---------- */
+  #result { align-items: stretch; }
+  #resultInner {
+    width: 100%; max-width: 372px;
+    margin: 0 auto;
+    display: flex; flex-direction: column; justify-content: center; gap: 9px;
+    min-height: 0; height: 100%;
+  }
+  #receiptWrap {
+    position: relative;
+    flex: 0 1 auto; min-height: 0;
+    display: flex;
+    width: 100%;
+    filter: drop-shadow(0 16px 22px rgba(0, 0, 0, .55));
+    transform-origin: 50% 0;
+    animation: printOut .7s cubic-bezier(.2, .9, .3, 1.05) both;
+    margin-bottom: 9px;
+  }
+  #receiptWrap::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 9px;
+    background: radial-gradient(circle at 7px 0, var(--paper) 7px, transparent 7.5px) 0 0 / 14px 9px repeat-x;
+    pointer-events: none;
+  }
+  #receipt {
+    position: relative;
+    width: 100%;
+    min-height: 0; max-height: 100%;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 15px 17px 16px;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 3px;
+    font-family: var(--f-mono);
+  }
+  @keyframes printOut {
+    0% { transform: scaleY(.04); opacity: .3 }
+    60% { transform: scaleY(1.01); opacity: 1 }
+    100% { transform: scaleY(1); opacity: 1 }
+  }
+  #receipt .rcBrand { text-align: center; font-family: var(--f-display); font-weight: 800; font-size: 19px; letter-spacing: .01em; color: var(--ink); }
+  #rcCat {
+    position: absolute; top: 10px; right: 8px;
+    height: 62px; width: auto;
+    transform: rotate(-8deg);
+    opacity: .96;
+    pointer-events: none;
+  }
+  #receipt .rcShop { text-align: center; font-size: 9px; letter-spacing: .2em; color: var(--ink-2); margin-top: 1px; text-indent: .2em; }
+  #receipt .rcDate { text-align: center; font-size: 9.5px; color: var(--ink-2); margin-top: 4px; }
+  .rcDash { height: 1px; margin: 8px 0; background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px); }
+  .rcRow { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; line-height: 1.95; color: var(--ink-2); }
+  .rcRow b { color: var(--ink); font-weight: 700; font-size: 11.5px; }
+  .rcTotal { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--f-display); font-size: 15px; color: var(--ink); }
+  .rcTotal b { font-family: var(--f-mono); font-size: 23px; color: var(--mint-d); letter-spacing: -.02em; }
+  #rcBest { margin-top: 5px; font-size: 10px; text-align: center; color: var(--ink-2); }
+  #rcBest.new { color: var(--coral-d); font-weight: 700; }
+  #rcCheer {
+    position: relative;
+    margin: 10px 0 1px; padding: 8px 12px 11px;
+    text-align: center;
+    font-family: var(--f-display);
+    font-size: 17px; line-height: 1.42; letter-spacing: .005em; color: #3A1626;
+    background: linear-gradient(180deg, #FFF7E6 0%, #FFE7C0 100%);
+    border: 2px solid #E7A94E;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5), 0 2px 0 rgba(150, 100, 50, .16);
+    word-break: keep-all;
+    transform: rotate(-.5deg);
+  }
+  #rcCheer::before {
+    content: "TODAY'S CHEER-UP NOTE 💛";
+    display: block; margin: 0 0 3px;
+    font-family: var(--f-mono);
+    font-size: 8px; font-weight: 700; letter-spacing: .16em;
+    color: var(--coral-d); text-indent: .16em;
+  }
+  .rcBarcode {
+    height: 28px; margin: 10px 6px 5px;
+    background: repeating-linear-gradient(90deg,
+      var(--ink) 0 1px, transparent 1px 3px,
+      var(--ink) 3px 5px, transparent 5px 7px,
+      var(--ink) 7px 8px, transparent 8px 11px,
+      var(--ink) 11px 14px, transparent 14px 16px);
+    opacity: .82;
+  }
+  .rcFoot { text-align: center; font-size: 8px; letter-spacing: .17em; color: var(--ink-2); text-indent: .17em; }
+
+  #resultBtns { width: 100%; display: flex; align-items: stretch; gap: 8px; flex: 0 0 auto; }
+  #shareBtn, #retryBtn {
+    position: relative;
+    flex: 1 1 0; min-width: 0;
+    min-height: 70px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    padding: 9px 5px 11px;
+    border-radius: 16px;
+    font-family: var(--f-display);
+    line-height: 1.15;
+    transition: transform .06s ease, box-shadow .06s ease;
+  }
+  #shareBtn .ico, #retryBtn .ico { font-size: 19px; line-height: 1; }
+  #shareBtn {
+    flex: 1.16 1 0;
+    background: linear-gradient(180deg, #FFC078 0%, #FF7C90 46%, #D63A5C 100%);
+    color: #FFF8F2;
+    border: 3px solid #2B0F1C;
+    box-shadow: 0 6px 0 #7A1030, 0 11px 18px rgba(40, 8, 20, .45), inset 0 2px 0 rgba(255, 226, 210, .6);
+    font-size: 16.5px; letter-spacing: .01em;
+    text-shadow: 0 2px 0 rgba(110, 20, 40, .55);
+    animation: shareBreath 3.2s ease-in-out infinite;
+  }
+  @keyframes shareBreath {
+    0%, 100% { box-shadow: 0 6px 0 #7A1030, 0 11px 18px rgba(40, 8, 20, .45), 0 0 10px 0 rgba(255, 158, 150, .25), inset 0 2px 0 rgba(255, 226, 210, .6) }
+    50% { box-shadow: 0 6px 0 #7A1030, 0 11px 20px rgba(40, 8, 20, .5), 0 0 22px 4px rgba(255, 158, 150, .55), inset 0 2px 0 rgba(255, 226, 210, .6) }
+  }
+  #shareBtn::after {
+    content: ""; position: absolute; inset: 3px; border-radius: 12px;
+    background: linear-gradient(112deg, rgba(255,255,255,0) 36%, rgba(255,255,255,.5) 47%, rgba(255,255,255,0) 58%);
+    background-size: 280% 100%; background-position: 150% 0;
+    animation: shineSweep 3.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes shineSweep { 0% { background-position: 150% 0 } 42% { background-position: -60% 0 } 100% { background-position: -60% 0 } }
+  #shareBtn .sub {
+    font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .1em;
+    opacity: .92; text-indent: .1em;
+  }
+  #shareBtn:active { transform: translateY(5px) scale(1); box-shadow: 0 1px 0 #7A1030, inset 0 2px 0 rgba(255, 226, 210, .6); animation: none; }
+  #shareNew {
+    position: absolute; top: -12px; right: 7px; z-index: 2;
+    padding: 2px 8px 3px;
+    background: #FFE28A; color: #8A2030;
+    border: 2px solid #2B0F1C; border-radius: 999px;
+    font-family: var(--f-mono); font-size: 11px; font-weight: 700; letter-spacing: .1em;
+    box-shadow: 0 2px 0 rgba(30, 10, 20, .45);
+    transform: rotate(9deg);
+    animation: badgePop 1.6s ease-in-out infinite;
+    text-shadow: none;
+  }
+  #shareNew[hidden] { display: none; }
+  @keyframes badgePop { 0%, 100% { transform: rotate(9deg) scale(1) } 50% { transform: rotate(6deg) scale(1.1) } }
+  #retryBtn {
+    background: linear-gradient(180deg, #FFE0A0 0%, #F0B45E 100%);
+    color: #3A2014;
+    border: 3px solid #2B0F1C;
+    box-shadow: 0 6px 0 rgba(40, 18, 12, .6);
+    font-size: 17px;
+  }
+  #retryBtn:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(40, 18, 12, .6); }
+  #resultFoot { width: 100%; display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: -3px; }
+  #resultFoot .sep { width: 1px; height: 10px; background: rgba(255, 226, 190, .3); }
+  #bragLink, #saveBtn {
+    padding: 4px 7px;
+    font-size: 10.5px; color: #E8D3B0;
+    text-decoration: none; background: none; opacity: .82;
+  }
+  #bragLink:active, #saveBtn:active { opacity: 1; }
+  #resToast {
+    position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+    max-width: min(320px, 84%);
+    padding: 10px 16px 11px;
+    background: rgba(255, 250, 241, .98);
+    color: #3A2030;
+    border: 2px solid #341C28;
+    border-radius: 14px;
+    box-shadow: 0 5px 0 rgba(30, 12, 22, .4), 0 14px 26px rgba(0, 0, 0, .45);
+    font-family: var(--f-display);
+    font-size: 13px; line-height: 1.4; text-align: center;
+    white-space: pre-line;
+    opacity: 0; pointer-events: none; z-index: 5;
+  }
+  #resToast.show { animation: toastPop2 2.4s ease forwards; }
+  @keyframes toastPop2 {
+    0% { opacity: 0; transform: translate(-50%, 10px) scale(.94) }
+    10% { opacity: 1; transform: translate(-50%, 0) scale(1.02) }
+    17% { transform: translate(-50%, 0) scale(1) }
+    82% { opacity: 1 }
+    100% { opacity: 0; transform: translate(-50%, -6px) scale(.98) }
+  }
+
+  /* ---------------- wide ---------------- */
+  @media (min-width: 620px) {
+    body { background: #120A16 url("bg.jpg") center 40% / cover no-repeat fixed; }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(120% 90% at 50% 40%, rgba(20, 8, 22, .55) 0%, rgba(8, 4, 10, .9) 100%);
+    }
+    #stage {
+      max-width: 520px;
+      box-shadow: 0 0 0 1px rgba(255, 214, 170, .16), 0 30px 90px rgba(0, 0, 0, .7);
+      z-index: 1;
+    }
+  }
+  @media (max-height: 740px) {
+    .cardTitle { font-size: 26px; }
+    .heroRow { height: 100px; }
+    #heroCat { height: 108px; }
+    #startBtn { padding: 12px 10px 13px; font-size: 19px; }
+    .howto li { font-size: 10.5px; }
+    #rig { height: 148px; }
+    #catWrap { height: 138px; }
+    #cartWrap { max-width: 124px; }
+    #hint { bottom: 158px; }
+    #hud { gap: 5px; }
+    #receipt { padding: 12px 15px 10px; }
+    #shareBtn, #retryBtn { min-height: 62px; }
+    #toast { font-size: 19px; }
+    #toastCard { padding: 7px 15px 9px; }
+    #floorBanner .fbName { font-size: 15px; }
+    #floorBanner b { font-size: 22px; }
+    #feverCard h2 { font-size: 40px; }
+    #feverCard .feverCheer { font-size: 19px; }
+    #rcCheer { font-size: 15.5px; padding: 7px 10px 9px; margin-top: 8px; }
+  }
+  @media (max-height: 640px) {
+    .cardTitle { font-size: 23px; }
+    .heroRow { height: 78px; margin-top: 0; }
+    #heroCat { height: 88px; }
+    #startBtn { padding: 10px 8px 11px; font-size: 17px; }
+    .howto { display: none; }
+    #bestRow { margin-bottom: 8px; }
+    #rig { height: 128px; }
+    #catWrap { height: 120px; }
+    #cartWrap { max-width: 108px; }
+    #hint { bottom: 136px; font-size: 10.5px; }
+    #shareBtn, #retryBtn { min-height: 56px; }
+    #shareBtn { font-size: 15px; }
+    #shareBtn .sub { display: none; }
+    #retryBtn { font-size: 15px; }
+    #feverCard img { height: 84px; }
+    #feverCard h2 { font-size: 36px; }
+    #feverCard .feverCheer { font-size: 18px; }
+    #toastWrap { top: 66px; }
+    #toast { font-size: 17px; }
+    #toastCard { padding: 6px 13px 8px; border-radius: 15px; }
+    #floorBanner { padding: 6px 12px 7px 7px; gap: 8px; }
+    #floorBanner .fbName { font-size: 14px; }
+    #floorBanner b { font-size: 20px; padding: 5px 8px 7px; }
+    #rcCheer { font-size: 14.5px; padding: 6px 9px 8px; margin-top: 7px; }
+    .rcRow { line-height: 1.75; }
+  }
+  /* ---------- English display faces ---------- */
+  .cardSub, #feverCard .feverCheer, #rcCheer, #rcTotal, #panelCap, #toast,
+  #startBtn, #shareBtn, #retryBtn, #floorBanner .fbName { font-weight: 800; }
+  .howto li { font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="glow"></div>
+
+  <header id="hud">
+    <div id="topRow">
+      <div id="sign"><span class="bulb"></span><span id="signTxt">SHOPPING SPREE</span></div>
+      <div id="closing"><span class="k">CLOSING IN</span><b id="closeV">01:10</b></div>
+      <div id="tools">
+        <button id="soundBtn" aria-label="Turn sound on or off">🔊</button>
+      </div>
+    </div>
+    <div id="statRow">
+      <div id="scorePlate">
+        <span class="k">TODAY'S SAVINGS</span>
+        <span class="v"><b id="score">$0.00</b></span>
+        <span id="multChip" hidden>×2</span>
+      </div>
+      <div id="hearts" aria-label="Hearts"><span>♥</span><span>♥</span><span>♥</span></div>
+      <div id="comboChip"><span class="x">×</span><b id="combo">0</b><span class="k">COMBO</span></div>
+    </div>
+    <div id="feverBar"><i id="feverFill"></i><span id="feverLbl">FEVER</span></div>
+  </header>
+
+  <main id="scene">
+    <canvas id="board"></canvas>
+    <div id="rig">
+      <div id="catWrap"><img id="catImg" src="cat-normal.png" alt=""></div>
+      <div id="cartWrap">
+        <svg viewBox="0 0 140 104" aria-hidden="true">
+          <defs>
+            <linearGradient id="cgf" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="rgba(168,244,222,.30)"/>
+              <stop offset="1" stop-color="rgba(40,130,108,.28)"/>
+            </linearGradient>
+            <clipPath id="basketClip"><path d="M11 12 H129 L110 94 H30 Z"/></clipPath>
+          </defs>
+
+          <!-- glass tint -->
+          <path d="M11 12 H129 L110 94 H30 Z" fill="url(#cgf)"/>
+
+          <!-- goods in the basket -->
+          <g clip-path="url(#basketClip)">
+            <path d="M76 14 V96 h30 V14 z" fill="#FF8FA2" stroke="#C2435C" stroke-width="1.8"/>
+            <path d="M82 22 a9 9 0 0 1 18 0" fill="none" stroke="#C2435C" stroke-width="1.8"/>
+            <rect x="38" y="30" width="30" height="66" rx="2" fill="#FFD35C" stroke="#B87D22" stroke-width="1.8"/>
+            <path d="M38 40 h30" stroke="#B87D22" stroke-width="1.5"/>
+            <path d="M40 20 h26 v9 H40 z" fill="#8FD9C2" stroke="#2C8E74" stroke-width="1.6"/>
+          </g>
+
+          <!-- wires -->
+          <g clip-path="url(#basketClip)" stroke="#2C8E74" stroke-width="2.6" opacity=".8" stroke-linecap="round">
+            <path d="M0 36 H140"/><path d="M0 60 H140"/><path d="M0 80 H140"/>
+            <path d="M35 12 V96"/><path d="M52 12 V96"/><path d="M69 12 V96"/><path d="M86 12 V96"/><path d="M103 12 V96"/>
+          </g>
+
+          <!-- rim -->
+          <path d="M10 12 H130" stroke="#2C8E74" stroke-width="9" stroke-linecap="round"/>
+          <path d="M12 10 H128" stroke="#9FF3DA" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+
+          <!-- wheels -->
+          <circle cx="28" cy="97" r="7.2" fill="#2A2130"/>
+          <circle cx="28" cy="97" r="2.6" fill="#B9AFC0"/>
+          <circle cx="112" cy="97" r="7.2" fill="#2A2130"/>
+          <circle cx="112" cy="97" r="2.6" fill="#B9AFC0"/>
+        </svg>
+      </div>
+    </div>
+    <div id="hint">Tap or swipe side to side to move the cart</div>
+    <div id="floorBanner">
+      <b id="fbFloor">1F</b>
+      <div class="fbTxt">
+        <span class="fbUp" id="fbUp">FLOOR UP · Beauty &amp; Life</span>
+        <span class="fbName" id="fbName">Let's start somewhere that smells good</span>
+      </div>
+    </div>
+    <div id="toastWrap">
+      <div id="toastCard" class="tone-cheer">
+        <span id="toastKick">CHEER UP! 💛</span>
+        <div id="toast"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ start ============ -->
+  <div class="overlay" id="start">
+    <div class="shopCard">
+      <div class="kicker">DARULAB · SHOPPING SPREE CAT</div>
+      <div class="cardTitle">Shopping Spree Cat</div>
+      <div class="cardSub">Three minutes after work — one small treat 🛍️</div>
+      <div class="heroRow"><img id="heroCat" src="cat-happy.png" alt=""></div>
+      <div class="bestRow">
+        <div><span>BEST SAVINGS</span><b id="bestV">—</b></div>
+        <div><span>BEST COMBO</span><b id="bestC">—</b></div>
+      </div>
+      <button id="startBtn">Start Shopping</button>
+      <button id="introBtn2">▶ Watch Intro</button>
+      <div class="howto">
+        <ul>
+          <li><span class="e">🛒</span><span>Tap a lane or swipe side to side to move the cart</span></li>
+          <li><span class="e">💸</span><span><b>Bills, wilted veggies, sold-out signs</b> cost you a heart</span></li>
+          <li><span class="e">🏷️</span><span>Half-price tags make the next find worth <b>2×</b></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ intro ============ -->
+  <div class="overlay hidden" id="intro">
+    <button id="skipBtn">SKIP ▶</button>
+    <div id="panelWrap">
+      <div id="panelShot">
+        <span id="panelStamp">18:40</span>
+        <img id="panelImg" src="intro-1.jpg" alt="">
+        <div id="panelCap"></div>
+      </div>
+      <div id="panelDots"><i class="on"></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <!-- ============ fever card ============ -->
+  <div class="overlay hidden" id="feverCard">
+    <div class="feverInner">
+      <div class="feverKicker">🎉 FLASH SALE 🎉</div>
+      <h2>Flash Sale<br>Fever!</h2>
+      <img src="cat-rush.png" alt="">
+      <div class="feverCheer">Every catch is double now!<br>Go on — this one's for you 🔥</div>
+      <p>It lasts 8 seconds. Go, go, go!</p>
+      <div class="tapTip"><b>Tap to start right away</b></div>
+    </div>
+  </div>
+
+  <!-- ============ result ============ -->
+  <div class="overlay hidden" id="result">
+    <div id="resultInner">
+      <div id="receiptWrap">
+      <div id="receipt">
+        <img id="rcCat" src="cat-happy.png" alt="">
+        <div class="rcBrand">Shopping Spree</div>
+        <div class="rcShop">DARULAB · TODAY'S TREAT</div>
+        <div class="rcDate" id="rcDate">2026-12-11 19:40</div>
+        <div class="rcDash"></div>
+        <div class="rcRow"><span>Items Caught</span><b id="rcCaught">0</b></div>
+        <div class="rcRow"><span>Best Combo</span><b id="rcCombo">×0</b></div>
+        <div class="rcRow"><span>Time Shopping</span><b id="rcTime">00:00</b></div>
+        <div class="rcRow"><span>Flash Sale Fevers</span><b id="rcFever">0</b></div>
+        <div class="rcDash"></div>
+        <div class="rcRow"><span>Savings</span><b id="rcSave">$0.00</b></div>
+        <div class="rcRow"><span>Joy Points</span><b id="rcJoy">0 P</b></div>
+        <div class="rcRow"><span>Missed Finds</span><b id="rcMiss">0</b></div>
+        <div class="rcDash"></div>
+        <div class="rcTotal"><span>Today's Treat</span><b id="rcTotal">$0.00</b></div>
+        <div id="rcBest">Best $0.00</div>
+        <p id="rcCheer"></p>
+        <div class="rcBarcode"></div>
+        <div class="rcFoot">DARULAB · SHOPPING SPREE CAT</div>
+      </div>
+      </div>
+      <div id="resultBtns">
+        <button id="shareBtn" type="button">
+          <span class="ico">📸</span>
+          <span id="shareLbl">Share Receipt</span>
+          <span class="sub">Send to a friend</span>
+          <span id="shareNew" hidden>NEW!</span>
+        </button>
+        <button id="retryBtn" type="button">
+          <span class="ico">🔄</span>
+          <span id="retryLbl">Play Again</span>
+        </button>
+      </div>
+      <div id="resultFoot">
+        <button id="saveBtn" type="button">Save Image</button>
+      </div>
+      <a id="rcDownload" download="shopping-spree-cat-receipt.png" style="display:none" aria-hidden="true"></a>
+      <div id="resToast"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===================== storage ===================== */
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  };
+  var K_BEST = 'spreecat.best', K_BESTC = 'spreecat.bestCombo', K_PLAYS = 'spreecat.plays',
+      K_MUTE = 'spreecat.muted', K_SEEN = 'spreecat.seenIntro', K_JOY = 'spreecat.bestJoy';
+
+  var muted = store.get(K_MUTE) === '0';
+  var bestScore = parseInt(store.get(K_BEST) || '0', 10) || 0;
+  var bestComboRec = parseInt(store.get(K_BESTC) || '0', 10) || 0;
+  var plays = parseInt(store.get(K_PLAYS) || '0', 10) || 0;
+  var bestJoy = parseInt(store.get(K_JOY) || '0', 10) || 0;
+
+  /* ===================== data ===================== */
+  var SESSION = 70;
+  var MAX_HEARTS = 3;
+  var FEVER_MAX = 12, FEVER_TIME = 8, TAG_TIME = 8;
+
+  var GOODS = [
+    { id: 'beans',  icon: '☕️', name: 'Specialty Beans',  val: 320 },
+    { id: 'candle', icon: '🕯️', name: 'Comfort Candle',   val: 420 },
+    { id: 'cake',   icon: '🍰', name: 'Slice of Cake',    val: 260 },
+    { id: 'buds',   icon: '🎧', name: 'Wireless Earbuds', val: 900 },
+    { id: 'flower', icon: '💐', name: 'Bouquet',          val: 520 }
+  ];
+  var TAG = { id: 'tag', icon: '🏷️', name: 'Half-Price Tag', val: 150 };
+  var HAZARDS = [
+    { id: 'bill', icon: '💸', name: 'Impulse Bill' },
+    { id: 'rose', icon: '🥀', name: 'Wilted Veggies' },
+    { id: 'sold', icon: '🚫', name: 'Sold-Out Sign' }
+  ];
+
+  var FLOORS = [
+    { n: '1F', name: 'Beauty & Life',      banner: 'Let’s start with something that smells good', dur: 20, fall: 2.70, gap: 1.00, haz: 0.19, tag: 0.08 },
+    { n: '2F', name: 'Fashion & Goods',    banner: 'Dress up the you of today',             dur: 20, fall: 2.35, gap: 0.90, haz: 0.25, tag: 0.09 },
+    { n: '3F', name: 'Home & Living',      banner: 'A little gift for home, too',           dur: 20, fall: 2.05, gap: 0.82, haz: 0.29, tag: 0.09 },
+    { n: 'R',  name: 'Rooftop Flash Sale', banner: 'This is your moment!',                  dur: 999, fall: 1.70, gap: 0.72, haz: 0.33, tag: 0.10 }
+  ];
+
+  var MILESTONES = {
+    3: 'Nice — that\'s the rhythm!',
+    5: 'Five in a row! 🛍️',
+    7: 'A little gift for you — perfect! 🛍️',
+    8: 'Your cart is filling up already',
+    10: 'You worked hard today! 💛',
+    12: 'Are those pro shopper hands?',
+    15: 'Keep that momentum going! 🔥',
+    16: 'You\'re the brightest thing in here ✨',
+    20: 'Twenty already? You\'re amazing!',
+    25: 'Sorry, wallet — I\'m happy right now 🐱',
+    30: 'A legendary shopping cat appears!',
+    40: 'That\'s today\'s champion right there 🏆',
+    50: 'The shopping gods have spoken! 👑',
+    60: 'At this rate you\'ve won the whole day! 🔥'
+  };
+
+  var CHEER_HOT = [
+    'You worked hard today — this one\'s yours! 💛',
+    'Keep that streak alive! 🔥',
+    'A little gift for yourself — perfect! 🛍️',
+    'Give yourself a hand, you\'re doing great 👏',
+    'Feels good, doesn\'t it? Keep going ✨'
+  ];
+
+  var CHEER_TOP = [
+    'You shopped like a pro tonight — honestly, pro-level hauling 🛍️',
+    'After a day like today, you earned this. Good call!',
+    'Full cart, full heart. Tonight\'s star is you ✨',
+    'You put the hours in today — and this little gift suits you 💛'
+  ];
+  var CHEER_MID = [
+    'Your wallet is a little lighter, your heart a lot fuller. Nice work!',
+    'One small gift can turn a whole day around. You did good today 🐱',
+    'That\'s a solid cart right there. Let\'s do it again tomorrow!',
+    'Keep that energy — you\'ll ace tomorrow too 🔥'
+  ];
+  var CHEER_LOW = [
+    'That\'s it for today! You\'ll do even better next time — no rush.',
+    'It\'s fine, shopping is like that. Window shopping counts too!',
+    'A light cart is fine. You made it through today, and that counts.',
+    'One small gift for yourself is plenty. You did good today 💛'
+  ];
+
+  /* ===================== helpers ===================== */
+  function $(id) { return document.getElementById(id); }
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+  function money(n) {
+    return '$' + (Math.round(n) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+  /* ===================== elements ===================== */
+  var stageEl = $('stage'), sceneEl = $('scene'), cv = $('board'), ctx = cv.getContext('2d');
+  var rigEl = $('rig'), cartEl = $('cartWrap'), catWrapEl = $('catWrap'), catImg = $('catImg');
+  var scoreEl = $('score'), comboEl = $('combo'), comboChip = $('comboChip'), heartsEl = $('hearts');
+  var closeV = $('closeV'), closingEl = $('closing'), multChip = $('multChip');
+  var feverFill = $('feverFill'), soundBtn = $('soundBtn'), hintEl = $('hint');
+  var floorBanner = $('floorBanner'), fbFloor = $('fbFloor'), fbName = $('fbName'), fbUp = $('fbUp');
+  var toastEl = $('toast'), toastCardEl = $('toastCard'), toastKickEl = $('toastKick');
+
+  /* ===================== state ===================== */
+  var state = 'ready';           // ready | intro | play | over
+  var paused = false;
+  var lane = 1, laneAtPointer = 1;
+  var hearts = MAX_HEARTS, combo = 0, runBestCombo = 0;
+  var score = 0, joy = 0;
+  var caught = 0, missed = 0, hazardHits = 0, tagCatches = 0, feverCount = 0;
+  var feverMeter = 0, feverLeft = 0, tagLeft = 0;
+  var items = [], parts = [], floats = [];
+  var sessionLeft = SESSION, elapsed = 0, floorIdx = 0, floorStart = 0, spawnTimer = 0;
+  var lastType = '', nonGoodRun = 0, lastLane = -1;
+  var boardW = 320, boardH = 560, catchY = 420;
+  var rafId = null, lastTs = 0;
+  var lastRun = null, degradedHint = false, receiptCat = null;
+
+  // the receipt draws the cat, but only from a same-origin copy so the canvas stays exportable
+  function loadReceiptCat() {
+    try {
+      if (typeof fetch !== 'function') return;
+      fetch('cat-happy.png').then(function (r) { return r.blob(); }).then(function (b) {
+        if (!(window.URL && URL.createObjectURL)) return;
+        var u = URL.createObjectURL(b);
+        var im = new Image();
+        im.onload = function () { receiptCat = im; };
+        im.src = u;
+      })['catch'](function () {});
+    } catch (e) {}
+  }
+
+  /* ===================== sound ===================== */
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var actx = null;
+  function initAudio() {
+    if (!AC) return;
+    if (!actx) { try { actx = new AC(); } catch (e) { actx = null; } }
+    if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+  }
+  function tone(freq, dur, type, vol, delay) {
+    if (!actx || muted) return;
+    try {
+      var t0 = actx.currentTime + (delay || 0);
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    } catch (e) {}
+  }
+  var sfx = {
+    catch: function (n) {
+      var base = 620 + Math.min(n, 16) * 34;
+      tone(base, 0.09, 'triangle', 0.09);
+      tone(base * 1.5, 0.1, 'triangle', 0.06, 0.045);
+    },
+    big: function () { tone(700, 0.09, 'triangle', 0.1); tone(1050, 0.1, 'triangle', 0.09, 0.05); tone(1400, 0.16, 'triangle', 0.08, 0.1); },
+    tag: function () { tone(1180, 0.07, 'square', 0.05); tone(1560, 0.08, 'square', 0.05, 0.06); tone(1980, 0.12, 'square', 0.045, 0.12); },
+    bad: function () { tone(200, 0.15, 'sawtooth', 0.08); tone(120, 0.24, 'sawtooth', 0.06, 0.07); },
+    move: function () { tone(700, 0.035, 'sine', 0.035); },
+    fever: function () { tone(523, 0.12, 'sine', 0.09); tone(659, 0.12, 'sine', 0.09, 0.1); tone(784, 0.12, 'sine', 0.09, 0.2); tone(1046, 0.24, 'sine', 0.1, 0.3); },
+    over: function () { tone(392, 0.2, 'sine', 0.09); tone(311, 0.22, 'sine', 0.09, 0.16); tone(247, 0.42, 'sine', 0.08, 0.34); },
+    print: function () { tone(150, 0.06, 'square', 0.05); tone(160, 0.06, 'square', 0.04, 0.1); tone(150, 0.05, 'square', 0.045, 0.2); },
+    shutter: function () { tone(1700, 0.03, 'square', 0.045); tone(900, 0.05, 'square', 0.055, 0.035); tone(1800, 0.04, 'square', 0.03, 0.09); },
+    tap: function () { tone(880, 0.05, 'sine', 0.035); }
+  };
+
+  /* ===================== HUD ===================== */
+  function renderScore() { scoreEl.textContent = money(score); }
+  function renderCombo() {
+    comboEl.textContent = combo;
+    if (combo >= 3) comboChip.classList.add('on'); else comboChip.classList.remove('on');
+  }
+  function renderHearts() {
+    var spans = heartsEl.querySelectorAll('span');
+    for (var i = 0; i < spans.length; i++) {
+      if (i < hearts) spans[i].classList.remove('lost');
+      else spans[i].classList.add('lost');
+    }
+  }
+  function heartHit() {
+    var spans = heartsEl.querySelectorAll('span');
+    var el = spans[Math.max(0, hearts)];
+    if (!el) return;
+    el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+    setTimeout(function () { el.classList.remove('hit'); }, 520);
+  }
+  function renderTimer() {
+    var left = Math.max(0, Math.ceil(sessionLeft));
+    closeV.textContent = pad2(Math.floor(left / 60)) + ':' + pad2(left % 60);
+    if (left <= 10) closingEl.classList.add('warn'); else closingEl.classList.remove('warn');
+  }
+  function renderFever() {
+    var pct = feverLeft > 0 ? (feverLeft / FEVER_TIME) * 100 : (feverMeter / FEVER_MAX) * 100;
+    feverFill.style.width = clamp(pct, 0, 100) + '%';
+  }
+  function renderMult() {
+    var m = 1;
+    if (tagLeft > 0) m *= 2;
+    if (feverLeft > 0) m *= 2;
+    if (m > 1) { multChip.textContent = '×' + m; multChip.hidden = false; }
+    else multChip.hidden = true;
+  }
+  function toast(msg, tone, kick) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    if (toastKickEl) {
+      toastKickEl.textContent = kick || (tone === 'soft' ? 'No worries' : 'CHEER UP! 💛');
+    }
+    if (toastCardEl) {
+      toastCardEl.className = 'tone-' + (tone || 'cheer');
+      void toastCardEl.offsetWidth;
+      toastCardEl.classList.add('show');
+    }
+  }
+  function showFloorBanner(i, silent) {
+    var f = FLOORS[i];
+    fbFloor.textContent = f.n;
+    if (fbUp) fbUp.textContent = 'FLOOR UP · ' + f.name;
+    fbName.textContent = f.banner;
+    floorBanner.classList.remove('show');
+    void floorBanner.offsetWidth;
+    floorBanner.classList.add('show');
+    if (!silent) sfx.tap();
+  }
+  function setCat(mode) {
+    var src = mode === 'rush' ? 'cat-rush.png' : (mode === 'happy' ? 'cat-happy.png' : 'cat-normal.png');
+    if (catImg.getAttribute('src') !== src) catImg.setAttribute('src', src);
+  }
+  function catBounce() {
+    catWrapEl.classList.remove('bounce'); void catWrapEl.offsetWidth; catWrapEl.classList.add('bounce');
+  }
+  function catSad() {
+    catWrapEl.classList.remove('sad'); void catWrapEl.offsetWidth; catWrapEl.classList.add('sad');
+  }
+  function cartBump() {
+    cartEl.classList.remove('bump'); void cartEl.offsetWidth; cartEl.classList.add('bump');
+  }
+
+  /* ===================== lane ===================== */
+  function laneCenter(l) { return boardW * (l + 0.5) / 3; }
+  function setLane(l, silent) {
+    l = clamp(Math.round(l), 0, 2);
+    if (l === lane) return;
+    var dir = l > lane ? 'R' : 'L';
+    lane = l;
+    rigEl.style.transform = 'translateX(' + (lane * 100) + '%)';
+    catImg.classList.remove('tiltR', 'tiltL');
+    void catImg.offsetWidth;
+    catImg.classList.add(dir === 'R' ? 'tiltR' : 'tiltL');
+    if (!silent) sfx.move();
+  }
+
+  /* ===================== layout ===================== */
+  function resize() {
+    var r = sceneEl.getBoundingClientRect();
+    boardW = Math.max(120, r.width || 320);
+    boardH = Math.max(200, r.height || 520);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    cv.width = Math.round(boardW * dpr);
+    cv.height = Math.round(boardH * dpr);
+    cv.style.width = boardW + 'px';
+    cv.style.height = boardH + 'px';
+    if (ctx && ctx.setTransform) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    computeCatch();
+  }
+  function computeCatch() {
+    var r = sceneEl.getBoundingClientRect();
+    var c = cartEl.getBoundingClientRect();
+    if (r && c && c.height > 4) {
+      catchY = clamp((c.top - r.top) + c.height * 0.115, 60, boardH - 40);
+    } else {
+      catchY = boardH - 96;
+    }
+  }
+
+  /* ===================== particles ===================== */
+  function spawnParts(x, y, n, color) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, sp = rand(50, 190);
+      parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, life: rand(0.35, 0.7), t: 0, r: rand(1.6, 3.4), c: color });
+    }
+  }
+  function addFloat(x, y, txt, color) {
+    floats.push({ x: x, y: y, txt: txt, c: color || '#7FE3C4', t: 0, life: 0.95 });
+  }
+
+  /* ===================== game flow ===================== */
+  function resetRun() {
+    hearts = MAX_HEARTS; combo = 0; runBestCombo = 0;
+    score = 0; joy = 0;
+    caught = 0; missed = 0; hazardHits = 0; tagCatches = 0; feverCount = 0;
+    feverMeter = 0; feverLeft = 0; tagLeft = 0;
+    items = []; parts = []; floats = [];
+    sessionLeft = SESSION; elapsed = 0; floorIdx = 0; floorStart = 0; spawnTimer = 0.55;
+    lastType = ''; nonGoodRun = 0; lastLane = -1;
+    lane = 1; rigEl.style.transform = 'translateX(100%)';
+    setCat('normal');
+    stageEl.classList.remove('fever');
+    paused = false;
+    renderScore(); renderCombo(); renderHearts(); renderTimer(); renderFever(); renderMult();
+  }
+
+  function startRun() {
+    resetRun();
+    $('start').classList.add('hidden');
+    $('result').classList.add('hidden');
+    state = 'play';
+    initAudio();
+    resize();
+    showFloorBanner(0, true);
+    hintEl.classList.remove('gone');
+    hintEl.style.opacity = '1';
+    setTimeout(function () { hintEl.style.opacity = '0'; }, 4200);
+    sfx.tap();
+  }
+
+  function currentFloor() { return FLOORS[floorIdx]; }
+  function currentGap() {
+    var f = currentFloor();
+    var g = f.gap;
+    if (feverLeft > 0) g *= 0.72;
+    g *= 1 - Math.min(0.16, elapsed * 0.0014);
+    return Math.max(0.4, g);
+  }
+  function currentFall() {
+    var f = currentFloor();
+    var d = f.fall;
+    if (feverLeft > 0) d *= 0.86;
+    return Math.max(1.15, d);
+  }
+
+  function spawn() {
+    if (items.length >= 4) return;
+    var f = currentFloor();
+    var r = Math.random();
+    var type = 'good';
+    if (r < f.haz) type = 'hazard';
+    else if (r < f.haz + f.tag) type = 'tag';
+
+    if (type === 'hazard' && lastType === 'hazard') type = 'good';
+    if (type !== 'good') { nonGoodRun++; } else { nonGoodRun = 0; }
+    if (nonGoodRun >= 2) { type = 'good'; nonGoodRun = 0; }
+
+    var l = Math.floor(Math.random() * 3);
+    var guard = 0;
+    while (l === lastLane && guard++ < 4) l = (l + 1 + Math.floor(Math.random() * 2)) % 3;
+    lastLane = l;
+    lastType = type;
+
+    var ref, dur = currentFall();
+    if (type === 'good') ref = pick(GOODS);
+    else if (type === 'tag') ref = TAG;
+    else ref = pick(HAZARDS);
+
+    var dist = (catchY + 70);
+    items.push({
+      lane: l, type: type, ref: ref,
+      x: laneCenter(l) + rand(-6, 6),
+      y: -46 - rand(0, 30),
+      vy: dist / dur,
+      phase: Math.random() * 6.28,
+      sway: rand(2, 7),
+      alive: true,
+      lost: false
+    });
+  }
+
+  function catchGood(it) {
+    var mult = 1;
+    if (tagLeft > 0) mult *= 2;
+    if (feverLeft > 0) mult *= 2;
+    var base = it.ref.val;
+    var comboBonus = 1 + Math.min(combo, 20) * 0.05;
+    var gain = Math.round(base * comboBonus * mult / 10) * 10;
+    score += gain;
+    joy += 10 + Math.min(combo, 20) * 2 + (feverLeft > 0 ? 8 : 0);
+    caught++;
+    combo++;
+    if (combo > runBestCombo) runBestCombo = combo;
+    feverMeter = Math.min(FEVER_MAX, feverMeter + (it.type === 'tag' ? 2 : 1));
+    renderScore(); renderCombo(); renderFever(); renderMult();
+
+    var cx = it.x, cy = catchY;
+    addFloat(cx, cy - 18, '+' + money(gain), mult > 1 ? '#FFD166' : '#7FE3C4');
+    spawnParts(cx, cy, mult > 1 ? 12 : 7, mult > 1 ? '#FFD166' : '#8CE9CC');
+    cartBump(); catBounce();
+    if (mult > 1) sfx.big(); else sfx.catch(combo);
+
+    if (it.type === 'tag') {
+      tagLeft = TAG_TIME;
+      tagCatches++;
+      comboChip.classList.add('on');
+      toast('Half-price tag! Every find is double for 8 seconds 🏷️', 'tag', 'HALF PRICE · 2× TIME');
+      sfx.tag();
+    } else if (MILESTONES[combo]) {
+      toast(MILESTONES[combo], 'cheer', 'COMBO ' + combo + ' · KEEP GOING!');
+    } else if (combo > 60 && combo % 10 === 0) {
+      toast(pick(CHEER_HOT), 'cheer', 'COMBO ' + combo + ' · NICE!');
+    }
+
+    if (feverMeter >= FEVER_MAX && feverLeft <= 0) startFever();
+  }
+
+  function hitHazard(it) {
+    hearts--; combo = 0; hazardHits++;
+    renderHearts(); renderCombo(); renderScore(); renderMult();
+    heartHit(); catSad();
+    spawnParts(it.x, catchY, 12, '#FF7C90');
+    addFloat(it.x, catchY - 18, '-1 HEART', '#FF9AAC');
+    sfx.bad();
+    toast(it.ref.name + '! You don\'t want that one 😿', 'soft', 'OOPS · WATCH OUT');
+    if (hearts <= 0) { endRun('hearts'); return; }
+  }
+
+  function missGood(it) {
+    hearts--; combo = 0; missed++;
+    renderHearts(); renderCombo(); renderMult();
+    heartHit(); catSad();
+    spawnParts(it.x, catchY, 9, '#FF8FA2');
+    addFloat(it.x, catchY - 22, 'MISSED', '#FF9AAC');
+    sfx.bad();
+    toast('Missed it! ' + it.ref.name + ' 😿', 'soft', 'NO WORRIES · NEXT ONE');
+    if (hearts <= 0) endRun('hearts');
+  }
+
+  // returns false when the item should leave the board right away
+  function resolveItem(it) {
+    if (!it.alive) return true;
+    var sameLane = it.lane === lane;
+    it.alive = false;
+    if (it.type === 'hazard') {
+      if (!sameLane) {
+        addFloat(it.x, catchY - 14, 'Phew — dodged!', 'rgba(255,240,220,.8)');
+        return true;   // dodged: it keeps falling past the cart
+      }
+      hitHazard(it);
+      return false;
+    }
+    if (sameLane) catchGood(it); else missGood(it);
+    return false;
+  }
+
+  function startFever() {
+    if (feverLeft > 0) return;
+    feverLeft = FEVER_TIME;
+    feverMeter = FEVER_MAX;
+    feverCount++;
+    stageEl.classList.add('fever');
+    setCat('rush');
+    paused = true;
+    $('feverCard').classList.remove('hidden');
+    sfx.fever();
+    clearTimeout(startFever._t);
+    startFever._t = setTimeout(closeFeverCard, 1900);
+  }
+  function closeFeverCard() {
+    clearTimeout(startFever._t);
+    var el = $('feverCard');
+    if (el.classList.contains('hidden')) { paused = false; return; }
+    el.classList.add('hidden');
+    paused = false;
+    lastTs = 0;
+    toast('Double time! Keep that rhythm going 🔥', 'cheer', 'FEVER ON · ×2');
+  }
+  function endFever() {
+    feverLeft = 0;
+    feverMeter = 0;
+    stageEl.classList.remove('fever');
+    setCat('normal');
+    renderFever(); renderMult();
+    toast('Flash sale over — go for the next one!', 'soft', 'FEVER OFF');
+  }
+
+  function step(dt) {
+    if (state !== 'play' || paused) return;
+    dt = Math.min(dt, 0.05);
+    elapsed += dt;
+    sessionLeft -= dt;
+    if (tagLeft > 0) { tagLeft -= dt; if (tagLeft <= 0) { tagLeft = 0; renderMult(); } }
+    if (feverLeft > 0) {
+      feverLeft -= dt;
+      renderFever();
+      if (feverLeft <= 0) endFever();
+    }
+
+    // floor progression
+    var f = currentFloor();
+    if (floorIdx < FLOORS.length - 1 && elapsed - floorStart >= f.dur) {
+      floorStart = elapsed;
+      floorIdx++;
+      showFloorBanner(floorIdx, false);
+    }
+
+    // spawn
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) { spawn(); spawnTimer = currentGap(); }
+
+    // items
+    for (var i = items.length - 1; i >= 0; i--) {
+      var it = items[i];
+      it.y += it.vy * dt;
+      if (it.alive && it.y >= catchY) {
+        var keep = resolveItem(it);
+        if (!keep) { items.splice(i, 1); continue; }
+      }
+      if (!it.alive) { it.vy *= 1.06; }
+      if (it.y > boardH + 60) { items.splice(i, 1); }
+    }
+
+    // particles & floats
+    for (var p = parts.length - 1; p >= 0; p--) {
+      var q = parts[p];
+      q.t += dt;
+      q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 320 * dt;
+      if (q.t >= q.life) parts.splice(p, 1);
+    }
+    for (var fl = floats.length - 1; fl >= 0; fl--) {
+      var o = floats[fl];
+      o.t += dt; o.y -= 34 * dt;
+      if (o.t >= o.life) floats.splice(fl, 1);
+    }
+
+    renderTimer();
+    if (sessionLeft <= 0) endRun('close');
+  }
+
+  /* ===================== render ===================== */
+  function drawItem(it) {
+    var x = it.x + Math.sin(elapsed * 2.4 + it.phase) * it.sway;
+    var y = it.y;
+    var R = 25;
+    if (!it.alive && it.type === 'hazard' && y > catchY) {
+      ctx.globalAlpha = Math.max(0, 1 - (y - catchY) / 150);
+    }
+    // bubble
+    ctx.beginPath();
+    ctx.arc(x, y, R, 0, 6.2832);
+    ctx.fillStyle = it.type === 'hazard' ? 'rgba(255,232,232,.92)' : 'rgba(255,247,235,.94)';
+    ctx.fill();
+    ctx.lineWidth = it.type === 'hazard' ? 2.6 : 2;
+    if (it.type === 'hazard') {
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#E4455F';
+    } else if (it.type === 'tag') {
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#F2A83A';
+    } else {
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(214,180,150,.9)';
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // glow for valuables
+    if (it.type === 'tag') {
+      ctx.beginPath();
+      ctx.arc(x, y, R + 4, 0, 6.2832);
+      ctx.strokeStyle = 'rgba(255,209,102,.55)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    } else if (it.type === 'good' && it.ref.val >= 900) {
+      ctx.beginPath();
+      ctx.arc(x, y, R + 3, 0, 6.2832);
+      ctx.strokeStyle = 'rgba(255,215,140,.5)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    // emoji
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '29px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    ctx.fillText(it.ref.icon, x, y + 1);
+    // x2 badge for tag
+    if (it.type === 'tag') {
+      ctx.font = '700 10px "JetBrains Mono",monospace';
+      var bw = 22, bh = 14;
+      ctx.fillStyle = '#E4455F';
+      roundRect(ctx, x + 13, y + 12, bw, bh, 5);
+      ctx.fill();
+      ctx.fillStyle = '#FFF6E9';
+      ctx.fillText('×2', x + 13 + bw / 2, y + 12 + bh / 2 + 0.5);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+
+  function render() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, boardW, boardH);
+
+    // aisle guides
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,240,215,.055)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 12]);
+    for (var i = 1; i <= 2; i++) {
+      var gx = boardW * i / 3;
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, boardH - 40); ctx.stroke();
+    }
+    ctx.restore();
+
+    // catch line hint (subtle)
+    ctx.save();
+    var lg = ctx.createLinearGradient(0, catchY - 26, 0, catchY + 4);
+    lg.addColorStop(0, 'rgba(255,220,170,0)');
+    lg.addColorStop(1, 'rgba(255,220,170,.10)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(0, catchY - 26, boardW, 30);
+    ctx.restore();
+
+    for (var k = 0; k < items.length; k++) drawItem(items[k]);
+
+    // particles
+    for (var p = 0; p < parts.length; p++) {
+      var q = parts[p];
+      ctx.globalAlpha = Math.max(0, 1 - q.t / q.life);
+      ctx.fillStyle = q.c;
+      ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // float texts
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (var f2 = 0; f2 < floats.length; f2++) {
+      var o = floats[f2];
+      ctx.globalAlpha = Math.max(0, 1 - o.t / o.life);
+      ctx.font = '700 15px "JetBrains Mono","Pretendard",monospace';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(30,10,24,.55)';
+      ctx.strokeText(o.txt, o.x, o.y);
+      ctx.fillStyle = o.c;
+      ctx.fillText(o.txt, o.x, o.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function loop(ts) {
+    rafId = requestAnimationFrame(loop);
+    if (!lastTs) lastTs = ts;
+    var dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    if (dt > 0.2) dt = 0.05;
+    if (state === 'play' && !paused) step(dt);
+    if (state === 'play') render();
+  }
+
+  /* ===================== results ===================== */
+  function pickCheer(isNew) {
+    var arr;
+    if (isNew || score >= 9000) arr = CHEER_TOP;
+    else if (score >= 4000) arr = CHEER_MID;
+    else arr = CHEER_LOW;
+    if (isNew && score >= 9000) return 'Tonight\'s best! That\'s a score worth bragging about 🛍️';
+    return pick(arr);
+  }
+
+  function endRun(reason) {
+    if (state !== 'play') return;
+    state = 'over';
+    endFeverSilently();
+    var isNew = score > bestScore;
+    if (isNew) { bestScore = score; store.set(K_BEST, String(bestScore)); }
+    if (runBestCombo > bestComboRec) { bestComboRec = runBestCombo; store.set(K_BESTC, String(bestComboRec)); }
+    plays++; store.set(K_PLAYS, String(plays));
+    if (joy > bestJoy) { bestJoy = joy; store.set(K_JOY, String(bestJoy)); }
+
+    lastRun = {
+      score: score, joy: joy, caught: caught, missed: missed,
+      bestCombo: runBestCombo, hazards: hazardHits, tags: tagCatches,
+      feverCount: feverCount, isNew: isNew, reason: reason,
+      when: rcWhen(), cheer: pickCheer(isNew),
+      playedSec: Math.round(SESSION - Math.max(0, sessionLeft))
+    };
+    sfx.over();
+    setTimeout(function () { showResult(); }, 620);
+  }
+  function endFeverSilently() {
+    feverLeft = 0; feverMeter = 0; tagLeft = 0;
+    if (stageEl) stageEl.classList.remove('fever');
+    setCat('normal');
+  }
+
+  function showResult() {
+    fillReceipt();
+    $('result').classList.remove('hidden');
+    sfx.print();
+    hintEl.style.opacity = '0';
+    var sc = $('receipt');
+    if (sc) sc.scrollTop = 0;
+  }
+
+  function fillReceipt() {
+    if (!lastRun) return;
+    $('rcDate').textContent = lastRun.when;
+    $('rcCaught').textContent = lastRun.caught;
+    $('rcCombo').textContent = '×' + lastRun.bestCombo;
+    $('rcTime').textContent = pad2(Math.floor(lastRun.playedSec / 60)) + ':' + pad2(lastRun.playedSec % 60);
+    $('rcFever').textContent = lastRun.feverCount;
+    $('rcSave').textContent = money(lastRun.score);
+    $('rcJoy').textContent = fmt(lastRun.joy) + ' P';
+    $('rcMiss').textContent = lastRun.missed;
+    $('rcTotal').textContent = money(lastRun.score);
+    $('rcCheer').textContent = lastRun.cheer;
+    var bestEl = $('rcBest');
+    if (lastRun.isNew) {
+      bestEl.textContent = 'Best ' + money(bestScore) + ' · NEW!';
+      bestEl.classList.add('new');
+    } else {
+      bestEl.textContent = 'Best ' + money(bestScore);
+      bestEl.classList.remove('new');
+    }
+    $('shareNew').hidden = !lastRun.isNew;
+  }
+
+  function rcWhen() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  /* ===================== receipt canvas ===================== */
+  var RC_W = 450, RC_H = 636, RC_SCALE = 2;
+  var F_DISPLAY = "'Archivo Black','Arial Black','Helvetica Neue',Arial,'Liberation Sans','DejaVu Sans',sans-serif";
+  var F_MONO = "'JetBrains Mono','SF Mono','Roboto Mono',Menlo,Consolas,'Liberation Mono','DejaVu Sans Mono',monospace";
+  var F_SANS = "'Helvetica Neue',Arial,'Liberation Sans','DejaVu Sans',sans-serif";
+
+  function rcText(g, s, x, y, font, color, align) {
+    g.font = font; g.fillStyle = color; g.textAlign = align || 'left';
+    g.fillText(String(s), x, y);
+  }
+  function rcSpaced(g, s, x, y, font, color, sp) {
+    s = String(s);
+    g.font = font; g.fillStyle = color; g.textAlign = 'left';
+    var i, total = 0;
+    for (i = 0; i < s.length; i++) total += g.measureText(s[i]).width + sp;
+    total -= sp;
+    var cx = x - total / 2;
+    for (i = 0; i < s.length; i++) { g.fillText(s[i], cx, y); cx += g.measureText(s[i]).width + sp; }
+  }
+  function rcDash(g, y, x1, x2, color) {
+    g.save();
+    g.strokeStyle = color; g.lineWidth = 1; g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(x1, y); g.lineTo(x2, y); g.stroke();
+    g.restore();
+  }
+  function rcWrap(g, text, maxW) {
+    var words = String(text || '').split(' ');
+    var lines = [], cur = '', i, test;
+    for (i = 0; i < words.length; i++) {
+      test = cur ? cur + ' ' + words[i] : words[i];
+      if (g.measureText(test).width > maxW && cur) { lines.push(cur); cur = words[i]; }
+      else { cur = test; }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function seededRand(seed) {
+    var s = Math.abs(Math.round(seed)) % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  }
+
+  function drawReceiptCanvas() {
+    if (!lastRun) return null;
+    var cvs = document.createElement('canvas');
+    if (!cvs || !cvs.getContext) return null;
+    cvs.width = RC_W * RC_SCALE; cvs.height = RC_H * RC_SCALE;
+    var g = cvs.getContext('2d');
+    if (!g) return null;
+    g.scale(RC_SCALE, RC_SCALE);
+
+    var ink = '#38202B', ink2 = '#6E5460', line = '#D9C2B4', mint = '#2E9C7C', coral = '#C4374F';
+    var L = 44, R = RC_W - 44, CX = RC_W / 2;
+
+    var bgGrad = g.createLinearGradient(0, 0, 0, RC_H);
+    bgGrad.addColorStop(0, '#3C1F38');
+    bgGrad.addColorStop(1, '#180C1E');
+    g.fillStyle = bgGrad; g.fillRect(0, 0, RC_W, RC_H);
+
+    // paper
+    var PX = 15, PY = 13, PW = RC_W - 30, PH = RC_H - 26, PB = PY + PH;
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 16; g.shadowOffsetY = 7;
+    g.fillStyle = '#FFFAF1';
+    roundRect(g, PX, PY, PW, PH, 3); g.fill();
+    g.restore();
+    // torn bottom edge
+    g.save(); g.fillStyle = '#1A0D21';
+    for (var sx = PX + 5; sx < PX + PW; sx += 10.5) {
+      g.beginPath(); g.arc(sx, PB + 1.5, 5, Math.PI, Math.PI * 2); g.fill();
+    }
+    g.restore();
+
+    // header
+    rcSpaced(g, 'DARULAB · SHOPPING SPREE CAT', CX, 42, '8px ' + F_MONO, ink2, 2.0);
+    rcDash(g, 52, L, R, line);
+    rcText(g, 'Today\u2019s Treat Receipt', CX, 86, '800 23px ' + F_DISPLAY, ink, 'center');
+    rcText(g, 'KEEP THIS ONE \u00b7 IT\u2019S YOURS', CX, 103, '8.5px ' + F_MONO, ink2, 'center');
+    rcText(g, lastRun.when || rcWhen(), CX, 118, '9.5px ' + F_MONO, ink2, 'center');
+    rcDash(g, 128, L, R, line);
+
+    // cat sticker (only when the canvas can stay exportable)
+    var sticker = receiptCat;
+    if (!sticker && catImg && catImg.complete && catImg.naturalWidth) {
+      try {
+        var tc = document.createElement('canvas');
+        tc.width = 8; tc.height = 8;
+        var tg = tc.getContext('2d');
+        tg.drawImage(catImg, 0, 0, 8, 8);
+        tc.toDataURL();
+        sticker = catImg;
+      } catch (e0) { sticker = null; }
+    }
+    if (sticker) {
+      try {
+        var hh = 86, ww = hh * (sticker.naturalWidth / sticker.naturalHeight);
+        g.save();
+        g.translate(RC_W - 62, 74);
+        g.rotate(-8 * Math.PI / 180);
+        g.globalAlpha = 0.97;
+        g.drawImage(sticker, -ww / 2, -hh / 2, ww, hh);
+        g.restore();
+      } catch (e1) {}
+    }
+
+    function row(y, k, v, big) {
+      rcText(g, k, L, y, '10.5px ' + F_MONO, ink2, 'left');
+      rcText(g, v, R, y, (big ? '700 12px ' : '700 11px ') + F_MONO, ink, 'right');
+    }
+    row(152, 'Items Caught', lastRun.caught);
+    row(172, 'Best Combo', '×' + lastRun.bestCombo);
+    row(192, 'Time Shopping', pad2(Math.floor(lastRun.playedSec / 60)) + ':' + pad2(lastRun.playedSec % 60));
+    row(212, 'Flash Sale Fevers', lastRun.feverCount);
+    rcDash(g, 224, L, R, line);
+    row(248, 'Savings', money(lastRun.score));
+    row(268, 'Joy Points', fmt(lastRun.joy) + ' P');
+    row(288, 'Missed Finds', lastRun.missed);
+    rcDash(g, 300, L, R, line);
+
+    // total
+    rcText(g, 'Today\u2019s Treat', L, 328, '800 15px ' + F_DISPLAY, ink, 'left');
+    rcText(g, money(lastRun.score), R, 334, '700 26px ' + F_MONO, mint, 'right');
+
+    if (lastRun.isNew) {
+      rcText(g, 'Best ' + money(bestScore) + ' · NEW!', CX, 354, '800 10px ' + F_SANS, coral, 'center');
+    } else {
+      rcText(g, 'Best ' + money(bestScore), CX, 354, '700 10px ' + F_SANS, ink2, 'center');
+    }
+
+    // cheer strip — big, framed, unmistakable
+    var cheerLabel = 'TODAY\u2019S CHEER-UP NOTE';
+    rcSpaced(g, cheerLabel, CX, 372, '700 7.5px ' + F_MONO, coral, 1.7);
+    g.font = '800 14.5px ' + F_DISPLAY;
+    var lines = rcWrap(g, lastRun.cheer, 240);
+    if (lines.length > 3) lines = lines.slice(0, 3);
+    if (lines.length) {
+      var padT = 11, lh = 21, boxW = 262, boxH = padT * 2 + lines.length * lh;
+      var boxTop = 381, boxLeft = CX - boxW / 2;
+      g.save();
+      g.translate(CX, boxTop + boxH / 2);
+      g.rotate(-.8 * Math.PI / 180);
+      var cg = g.createLinearGradient(0, -boxH / 2, 0, boxH / 2);
+      cg.addColorStop(0, '#FFF8E8'); cg.addColorStop(1, '#FFE3B4');
+      g.fillStyle = cg;
+      roundRect(g, -boxW / 2, -boxH / 2, boxW, boxH, 8); g.fill();
+      g.strokeStyle = '#E7A94E'; g.lineWidth = 2;
+      roundRect(g, -boxW / 2, -boxH / 2, boxW, boxH, 8); g.stroke();
+      g.save();
+      g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5;
+      roundRect(g, -boxW / 2 + 3.5, -boxH / 2 + 3.5, boxW - 7, boxH - 7, 5.5); g.stroke();
+      g.restore();
+      g.fillStyle = '#3A1626'; g.textAlign = 'center'; g.font = '800 14.5px ' + F_DISPLAY;
+      for (var li = 0; li < lines.length; li++) {
+        g.fillText(lines[li], 0, -boxH / 2 + padT + 14.5 + li * lh);
+      }
+      g.restore();
+    }
+
+    // rubber stamp
+    g.save();
+    g.translate(RC_W - 60, 442);
+    g.rotate(-13 * Math.PI / 180);
+    g.strokeStyle = 'rgba(196,55,79,.62)';
+    g.lineWidth = 2.4;
+    g.beginPath(); g.arc(0, 0, 34, 0, 6.2832); g.stroke();
+    g.setLineDash([3, 3]);
+    g.beginPath(); g.arc(0, 0, 28, 0, 6.2832); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = 'rgba(196,55,79,.72)';
+    g.textAlign = 'center';
+    g.font = '800 13px ' + F_DISPLAY;
+    g.fillText('TREAT', 0, 1);
+    g.font = '6px ' + F_MONO;
+    g.fillText('APPROVED', 0, 13);
+    g.restore();
+
+    // barcode
+    var rnd = seededRand(Math.round(lastRun.score) * 7919 + lastRun.caught * 131 + lastRun.bestCombo * 37 + 11);
+    var bx = L + 4, byTop = 476, bh = 42, bEnd = R - 4;
+    g.fillStyle = ink;
+    while (bx < bEnd - 2) {
+      var bw = 1 + Math.floor(rnd() * 3);
+      var gap = 1 + Math.floor(rnd() * 3);
+      var hh2 = bh - Math.floor(rnd() * 7);
+      if (bx + bw > bEnd) break;
+      g.fillRect(bx, byTop + (bh - hh2), bw, hh2);
+      bx += bw + gap;
+    }
+
+    rcSpaced(g, 'NO. ' + (lastRun.when || rcWhen()).replace(/[^0-9]/g, '').slice(0, 12) + ' · FINDS ' + lastRun.caught, CX, 536, '7.5px ' + F_MONO, ink2, 1.2);
+    rcSpaced(g, 'A LITTLE SOMETHING FOR YOU \u00b7 YOU EARNED IT', CX, 558, '800 9px ' + F_DISPLAY, ink, 0.4);
+    rcSpaced(g, 'DARULAB · SHOPPING SPREE CAT', CX, 582, '8px ' + F_MONO, ink2, 2.0);
+
+    return cvs;
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    var parts = String(dataUrl).split(',');
+    var mime = (/:([^;]+);/.exec(parts[0]) || [null, 'image/png'])[1];
+    var bin = window.atob(parts[1]);
+    var len = bin.length, arr = new Uint8Array(len);
+    for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+  function downloadDataUrl(url, name) {
+    var a = $('rcDownload');
+    if (!a) return;
+    try { a.setAttribute('download', name); } catch (e) {}
+    try { a.href = url; } catch (e2) {}
+    try { a.click(); } catch (e3) {}
+  }
+  function resToast(msg) {
+    var el = $('resToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+  }
+  function shareText() {
+    if (!lastRun) return '';
+    return 'I went on a little shopping spree! Today\'s treat: ' + money(lastRun.score) + ' 🛍️';
+  }
+  function shareReceipt(forceDownload) {
+    if (!lastRun) return false;
+    var c = null, url = null;
+    try { c = drawReceiptCanvas(); } catch (e) { c = null; }
+    if (!c) { resToast('Couldn\'t build the receipt image.\nPlease try again in a moment.'); return false; }
+    try { url = c.toDataURL('image/png'); } catch (e2) { resToast('Couldn\'t build the receipt image.\nPlease try again in a moment.'); return false; }
+    if (!url || url.length < 200) { resToast('Couldn\'t build the receipt image.\nPlease try again in a moment.'); return false; }
+
+    var name = 'shopping-spree-cat-receipt-' + Math.round(lastRun.score) + '.png';
+    sfx.shutter();
+
+    if (!forceDownload && typeof navigator !== 'undefined' && navigator.share) {
+      var file = null;
+      try { file = new File([dataUrlToBlob(url)], name, { type: 'image/png' }); } catch (e3) { file = null; }
+      if (file) {
+        var canAndWill = true;
+        try { if (navigator.canShare) canAndWill = navigator.canShare({ files: [file] }); } catch (e4) { canAndWill = false; }
+        if (canAndWill) {
+          try {
+            var res = navigator.share({ files: [file], title: 'Shopping Spree Cat · Treat Receipt', text: shareText() });
+            if (res && typeof res.then === 'function') {
+              res.then(function () {}, function (err) {
+                if (err && err.name === 'AbortError') return;
+                downloadDataUrl(url, name); resToast('Your receipt image is ready!\nSend it to a friend 🛍️');
+              });
+            }
+            return true;
+          } catch (e5) { /* fall through */ }
+        }
+      }
+    }
+    downloadDataUrl(url, name);
+    resToast('Your receipt image is ready!\nSend it to a friend 🛍️');
+    return true;
+  }
+
+  /* ===================== intro ===================== */
+  var INTRO = [
+    { cap: 'The walk home after a long day.', stamp: '18:40' },
+    { cap: 'Stepping into a lit-up showroom —', stamp: '19:02' },
+    { cap: 'One little gift, just for you?', stamp: '19:15' },
+    { cap: 'All right — grab a cart. Let\'s go! 🐱', stamp: '19:20' }
+  ];
+  var introActive = false, introIdx = 0, introTimer = null;
+  function startIntro() {
+    introActive = true; introIdx = 0; state = 'intro';
+    $('intro').classList.remove('hidden', 'fadeout');
+    showPanel();
+  }
+  function showPanel() {
+    var p = INTRO[introIdx];
+    $('panelImg').src = 'intro-' + (introIdx + 1) + '.jpg';
+    $('panelCap').textContent = p.cap;
+    $('panelStamp').textContent = p.stamp;
+    var dots = $('panelDots').querySelectorAll('i');
+    for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i === introIdx);
+    var wrap = $('panelShot');
+    wrap.style.animation = 'none';
+    void wrap.offsetWidth;
+    wrap.style.animation = 'fadeIn .3s ease both';
+    sfx.tap();
+    clearTimeout(introTimer);
+    introTimer = setTimeout(stepIntro, 2900);
+  }
+  function stepIntro() {
+    if (!introActive) return;
+    if (introIdx >= INTRO.length - 1) { endIntro(); return; }
+    introIdx++;
+    showPanel();
+  }
+  function endIntro() {
+    if (!introActive) return;
+    introActive = false;
+    clearTimeout(introTimer);
+    store.set(K_SEEN, '1');
+    var el = $('intro');
+    el.classList.add('fadeout');
+    setTimeout(function () { el.classList.add('hidden'); el.classList.remove('fadeout'); }, 200);
+    if (state === 'intro') state = 'ready';
+  }
+
+  /* ===================== wiring ===================== */
+  $('startBtn').addEventListener('click', function () { initAudio(); startRun(); });
+  $('introBtn2').addEventListener('click', function (e) { e.stopPropagation(); initAudio(); startIntro(); });
+  $('retryBtn').addEventListener('click', function () { initAudio(); startRun(); });
+  $('shareBtn').addEventListener('click', function (e) { e.stopPropagation(); initAudio(); shareReceipt(false); });
+  $('saveBtn').addEventListener('click', function (e) { e.stopPropagation(); initAudio(); shareReceipt(true); });
+  $('skipBtn').addEventListener('click', function (e) { e.stopPropagation(); endIntro(); });
+  $('intro').addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'skipBtn') { endIntro(); return; }
+    stepIntro();
+  });
+  $('feverCard').addEventListener('click', function () { closeFeverCard(); });
+  soundBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    muted = !muted;
+    store.set(K_MUTE, muted ? '0' : '1');
+    soundBtn.textContent = muted ? '🔇' : '🔊';
+    if (!muted) { initAudio(); sfx.tap(); }
+  });
+
+  // pointer control
+  var downX = null, dragBase = 1;
+  sceneEl.addEventListener('pointerdown', function (e) {
+    if (state !== 'play') return;
+    initAudio();
+    var r = sceneEl.getBoundingClientRect();
+    var rel = clamp(e.clientX - r.left, 0, (r.width || 1) - 1);
+    var l = Math.floor(rel / ((r.width || 1) / 3));
+    downX = e.clientX;
+    setLane(l);
+    dragBase = lane;
+    laneAtPointer = l;
+  });
+  sceneEl.addEventListener('pointermove', function (e) {
+    if (downX === null || state !== 'play') return;
+    var w = (sceneEl.getBoundingClientRect().width || boardW);
+    var dx = e.clientX - downX;
+    setLane(dragBase + Math.round(dx / (w / 3)));
+  });
+  function endPointer() { downX = null; }
+  sceneEl.addEventListener('pointerup', endPointer);
+  sceneEl.addEventListener('pointercancel', endPointer);
+  sceneEl.addEventListener('pointerleave', endPointer);
+
+  document.addEventListener('keydown', function (e) {
+    if (state !== 'play') return;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { setLane(lane - 1); e.preventDefault(); }
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { setLane(lane + 1); e.preventDefault(); }
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    lastTs = 0;
+    if (state === 'play' && paused && !$('feverCard').classList.contains('hidden')) closeFeverCard();
+  });
+  window.addEventListener('resize', function () {
+    resize();
+    lastTs = 0;
+  });
+
+  /* ===================== boot ===================== */
+  (function boot() {
+    renderScore(); renderCombo(); renderHearts(); renderTimer(); renderFever(); renderMult();
+    soundBtn.textContent = muted ? '🔇' : '🔊';
+    $('bestV').textContent = bestScore ? money(bestScore) : '—';
+    $('bestC').textContent = bestComboRec ? '×' + bestComboRec : '—';
+    resize();
+    setTimeout(resize, 120);
+    ['cat-normal.png', 'cat-rush.png', 'cat-happy.png', 'intro-1.jpg', 'intro-2.jpg', 'intro-3.jpg', 'intro-4.jpg'].forEach(function (src) {
+      var im = new Image(); im.src = src;
+    });
+    loadReceiptCat();
+    if (plays === 0 && !store.get(K_SEEN)) {
+      setTimeout(function () { if (state === 'ready') startIntro(); }, 480);
+    }
+    rafId = requestAnimationFrame(loop);
+  })();
+
+  // expose for tests
+  window.__shop = {
+    get state() { return state; },
+    get lane() { return lane; },
+    get hearts() { return hearts; },
+    get combo() { return combo; },
+    get score() { return score; },
+    get joy() { return joy; },
+    get caught() { return caught; },
+    get missed() { return missed; },
+    get hazards() { return hazardHits; },
+    get fever() { return feverLeft; },
+    get feverMeter() { return feverMeter; },
+    get tagLeft() { return tagLeft; },
+    get floorIdx() { return floorIdx; },
+    get sessionLeft() { return sessionLeft; },
+    get catchY() { return catchY; },
+    get items() { return items; },
+    get paused() { return paused; },
+    get lastRun() { return lastRun; },
+    get best() { return bestScore; },
+    get bestCombo() { return bestComboRec; },
+    GOODS: GOODS, HAZARDS: HAZARDS, TAG: TAG, FLOORS: FLOORS, INTRO: INTRO,
+    setLane: setLane,
+    spawn: spawn,
+    step: step,
+    startRun: startRun,
+    resetRun: resetRun,
+    endRun: endRun,
+    resolveItem: resolveItem,
+    startFever: startFever,
+    closeFeverCard: closeFeverCard,
+    showResult: showResult,
+    fillReceipt: fillReceipt,
+    drawReceiptCanvas: drawReceiptCanvas,
+    shareReceipt: shareReceipt,
+    shareText: shareText,
+    startIntro: startIntro,
+    endIntro: endIntro,
+    setPaused: function (v) { paused = !!v; },
+    forceFloor: function (i) { floorIdx = i; floorStart = elapsed; showFloorBanner(i, true); }
+  };
+})();
+</script>
+</body>
+</html>
